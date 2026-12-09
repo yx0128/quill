@@ -10,3 +10,6 @@ coverage
 .vite
 
 *.tsbuildinfo
+
+# Commit the Pages demo flag (no secrets)
+!/.env.pages
