@@ -99,7 +99,7 @@ async function targetSocket() {
   for (let attempt = 0; attempt < 50; attempt += 1) {
     try {
       const response = await fetch(
-        `http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(`${BASE}/`)}`,
+        `http://127.0.0.1:${PORT}/json/new?${encodeURIComponent('about:blank')}`,
         { method: 'PUT' },
       );
       if (response.ok) {
@@ -126,6 +126,7 @@ try {
 
   let messageId = 0;
   const pending = new Map();
+  const eventWaiters = new Map();
   ws.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
     if (message.id && pending.has(message.id)) {
@@ -134,7 +135,22 @@ try {
       if (message.error) reject(new Error(message.error.message));
       else resolve(message.result);
     }
+    if (message.method && eventWaiters.has(message.method)) {
+      for (const resolve of eventWaiters.get(message.method)) resolve(message.params);
+      eventWaiters.delete(message.method);
+    }
   });
+
+  const waitForEvent = (method, timeout = 20_000) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Timed out waiting for ${method}`)), timeout);
+      const list = eventWaiters.get(method) ?? [];
+      list.push((params) => {
+        clearTimeout(timer);
+        resolve(params);
+      });
+      eventWaiters.set(method, list);
+    });
 
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
@@ -161,6 +177,11 @@ try {
 
   await send('Runtime.enable');
   await send('Page.enable');
+  const loaded = waitForEvent('Page.loadEventFired');
+  const targetUrl = new URL(BASE);
+  targetUrl.searchParams.set('smoke', String(Date.now()));
+  await send('Page.navigate', { url: targetUrl.toString() });
+  await loaded;
   await evaluate(`
     window.__q = {
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -201,7 +222,7 @@ try {
   `);
 
   await evaluate(
-    `window.__q.wait(() => document.querySelectorAll('article').length === ${baseline}, 'papers')`,
+    `window.__q.wait(() => document.querySelectorAll('article').length === ${baseline}, 'papers', 20000)`,
   );
   check(
     'papers view renders the seeded library',
