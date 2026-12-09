@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { LibraryStats, Paper } from '../shared/types';
-import { api, downloadSynthesis } from './lib/api';
+import { api, downloadExport, downloadSynthesis, IS_STATIC_DEMO } from './lib/api';
+import { resetDemoLibrary } from './lib/demo-api';
 import {
   buildFacets,
   collectQuotes,
@@ -248,6 +249,23 @@ export default function App() {
     setSelection(new Set());
   };
 
+  const handleExport = useCallback(
+    async (kind: 'papers' | 'quotes' | 'bib') => {
+      try {
+        await downloadExport(kind);
+        notify(`${kind === 'bib' ? 'BibTeX' : kind === 'papers' ? 'Papers CSV' : 'Quotes CSV'} download started.`);
+      } catch (cause) {
+        notify(cause instanceof Error ? cause.message : 'Export failed.', 'error');
+      }
+    },
+    [notify],
+  );
+
+  const resetDemo = () => {
+    resetDemoLibrary();
+    window.location.reload();
+  };
+
   const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
   const toggleFont = () =>
     setReadingFont((current) => (current === 'serif' ? 'sans' : 'serif'));
@@ -267,6 +285,7 @@ export default function App() {
       onAddPaper={() => setAddModal({ key: Date.now() })}
       onToggleStatus={toggleStatus}
       onPickFilter={pickSidebarFilter}
+      onExport={(kind) => void handleExport(kind)}
       onExportSynthesis={() => void exportSynthesis()}
       onCloseMobile={() => setMobileNav(false)}
     />
@@ -286,6 +305,19 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onOpenMenu={() => setMobileNav(true)}
         />
+
+        {IS_STATIC_DEMO ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200/80 bg-amber-50 px-3 py-1.5 text-2xs text-amber-900 sm:px-5 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
+            <span className="font-semibold uppercase tracking-[0.08em]">Static demo</span>
+            <span>
+              GitHub Pages cannot run the Fastify server. Changes are saved in this
+              browser; the local app still writes Markdown and CSV files.
+            </span>
+            <button className="ml-auto underline underline-offset-2" onClick={resetDemo}>
+              Reset demo data
+            </button>
+          </div>
+        ) : null}
 
         <FilterBar
           filters={filters}

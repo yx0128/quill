@@ -29,6 +29,8 @@ All notable changes to Quill are documented here. The format follows
 - 31 Vitest tests and a 9-assertion zero-dependency Chrome smoke test.
 - Professional documentation set, CI workflow, issue/PR templates, screenshots,
   and a reusable builder skill published separately.
+- Static GitHub Pages demo (`VITE_STATIC_DEMO`) with browser persistence,
+  Crossref/DataCite lookups, in-browser exports, and a labelled demo banner.
 
 ### Known limitations
 

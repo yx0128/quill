@@ -1,5 +1,6 @@
 import { BookOpen, FileText, Library, Search, X } from 'lucide-react';
 import type { Paper } from '../../shared/types';
+import { IS_STATIC_DEMO } from '../lib/api';
 import { plural } from '../lib/format';
 import { EmptyState } from './EmptyState';
 import { PaperCard } from './PaperCard';
@@ -40,7 +41,11 @@ export function PapersView({
           <h1 className="text-lg font-semibold tracking-tight">Papers</h1>
           <p className="text-xs text-muted">
             {plural(papers.length, 'paper')} in view
-            {filtered ? ` · filtered from ${totalCount}` : ' · every record is a Markdown file'}
+            {filtered
+              ? ` · filtered from ${totalCount}`
+              : IS_STATIC_DEMO
+                ? ' · browser demo storage'
+                : ' · every record is a Markdown file'}
           </p>
         </div>
         <button className="btn" onClick={onAddPaper}>

@@ -14,6 +14,7 @@
 | Unit/integration (Vitest) | `npm test` | **31 / 31 passing** |
 | Production build | `npm run build` | Vite 5.4.21, 1600 modules, 246 KB JS / 34.7 KB CSS |
 | Browser smoke (Chrome CDP) | `npm run smoke` | **9 / 9 assertions passing** |
+| Pages demo smoke | `QUILL_URL=http://localhost:4173/quill/ npm run smoke` | **10 / 10 assertions passing** |
 
 ### Vitest breakdown
 
@@ -49,6 +50,14 @@ Run it against a production server:
 npm run build
 NODE_ENV=production npm start &
 npm run smoke
+```
+
+Run the same harness against the static demo (adds a persistence assertion):
+
+```bash
+npm run build:pages
+npm run preview:pages &
+QUILL_URL=http://localhost:4173/quill/ npm run smoke
 ```
 
 ## Manual verification checklist

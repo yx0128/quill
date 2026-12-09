@@ -41,8 +41,11 @@ browser ── /api /* ──► Fastify (server/app.ts, :4318)
    Quote IDs are stable and stored in the Markdown metadata.
 5. **Filenames are stable.** The file is named from the title at creation and is
    *not* renamed when the title changes. `index.csv.file_path` is the only mapping.
-6. **No secrets, no telemetry, no remote persistence.** The only outbound requests
-   are metadata lookups triggered by an explicit Add action.
+6. **No secrets, no telemetry, no remote persistence.** The local app writes only
+   to `data/`; the only outbound requests are metadata lookups triggered by an
+   explicit Add action. The **GitHub Pages demo** is a separate, clearly labelled
+   adapter that persists to browser localStorage because Pages has no server.
+   Never make the local backend depend on localStorage or the demo adapter.
 7. **Keep the shared contract in sync.** `shared/types.ts` is imported by both
    server and client. Server validation lives in `server/app.ts` (Zod).
 8. **Strict TypeScript.** `npm run typecheck` must pass with no `any` escapes.
@@ -80,7 +83,8 @@ Data directory: `QUILL_DATA_DIR` (default `./data`). Port: `PORT` (default `4318
 | `src/components/` | Sidebar, TopBar, FilterBar, 3 views, PaperDetail drawer, AddPaperModal, UI primitives. |
 | `src/lib/filters.ts` | Facet counts and composable filtering; quote collection. |
 | `src/lib/format.ts` | Author formatting, list parsing, clipboard, quote citation. |
-| `src/lib/api.ts` | Typed fetch wrapper + synthesis download. |
+| `src/lib/api.ts` | Typed fetch wrapper, export downloads, static-demo switch. |
+| `src/lib/demo-api.ts` | Browser-only adapter for GitHub Pages: localStorage store, Crossref/DataCite extraction, client exports. |
 | `scripts/smoke.mjs` | Zero-dependency Chrome DevTools Protocol smoke test. |
 
 ## 5. Storage contract (must not drift)
@@ -246,6 +250,30 @@ DOI in a `finally` block.
 - **Data in git.** `data/` is committed intentionally (demo library). Users who
   want a private library should fork and remove it, or set `QUILL_DATA_DIR` to a
   folder outside the repo.
+- **Static demo ≠ local app.** `VITE_STATIC_DEMO=true` (`.env.pages`, mode `pages`)
+  switches `src/lib/api.ts` to `staticApi`. Pages has no filesystem or Fastify;
+  edits live in localStorage. Do not use the demo adapter in server builds, and do
+  not claim the Pages demo writes Markdown files.
+- **Pages base path.** The repo is served at `/quill/`; `vite.config.ts` sets that
+  base in `pages` mode. Changing the repository name requires updating the base.
+- **Browser CORS.** Crossref and DataCite allow browser requests; arXiv’s Atom API
+  does not. The demo routes arXiv IDs through DataCite and falls back to manual
+  entry for publisher pages.
+
+### Static GitHub Pages demo
+
+- Build: `npm run build:pages` (`.env.pages` sets `VITE_STATIC_DEMO=true`, base
+  `/quill/`). Preview: `npm run preview:pages`.
+- `src/lib/api.ts` exports `IS_STATIC_DEMO` and switches `api` to `staticApi`.
+- `src/lib/demo-api.ts` seeds from `server/seed-data.ts`, persists papers under
+  `quill-static-demo-v1`, reuses `server/citations.ts`, and generates CSV/BibTeX/
+  synthesis downloads in the browser.
+- UI labels switch to “Browser demo storage”; a banner explains the limitation and
+  offers “Reset demo data”.
+- Workflow: `.github/workflows/pages.yml` builds and deploys `dist/` with Pages.
+- Smoke: `QUILL_URL=http://localhost:4173/quill/ npm run smoke` (auto-detects the
+  static mode; 10 assertions).
+- Never put the GitHub token in the Pages build; the demo requires no secrets.
 
 ## 10. Recreating this project from scratch
 

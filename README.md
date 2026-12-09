@@ -18,6 +18,20 @@ literature review draft. It runs on your machine, stores everything in
 
 ![Papers view](docs/screenshot-papers.png)
 
+## Live demo
+
+**[Open the static Quill demo →](https://yx0128.github.io/quill/)**
+
+GitHub Pages cannot run the Fastify server, so the hosted demo is a deliberate
+static adapter: the same React workspace and three seed papers, with edits saved
+in **your browser’s localStorage** instead of Markdown files. The local app in this
+repository remains the real flat-file product. In the demo, DOI lookups use
+Crossref and arXiv IDs use DataCite (both CORS-enabled); publisher-page scraping
+falls back to manual entry. CSV/BibTeX/synthesis exports are generated in-browser.
+
+![Static GitHub Pages demo](docs/screenshot-pages-demo.png)
+
+
 ## What it does
 
 - **Add by URL or DOI.** Paste an arXiv, PubMed, Crossref, Nature, SSRN, IEEE, or

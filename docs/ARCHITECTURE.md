@@ -154,6 +154,31 @@ fonts, no runtime CSS fetch.
 `?view=quotes`, `?view=matrix`, and `?paper=p_…` are read on boot and kept in sync
 with `history.replaceState`. They make screenshots and handoffs reproducible.
 
+## Static GitHub Pages demo
+
+Pages serves static assets only. Rather than pretending the full-stack app runs
+there, `src/lib/api.ts` switches on `VITE_STATIC_DEMO` to a browser adapter:
+
+```text
+React workspace (unchanged)
+   │
+   ├─ server build: fetch /api/* ── Fastify ── data/*.md + CSV
+   └─ pages build:  staticApi ── localStorage ── in-browser CSV/BibTeX/synthesis
+```
+
+- Seed data comes from `server/seed-data.ts`; citations are reused from the pure
+  `server/citations.ts` module.
+- Crossref (DOI) and DataCite (arXiv DOI) are CORS-enabled and used directly.
+  Publisher HTML and the arXiv Atom API are not browser-accessible; those paths
+  fall back to a manual form with the link preserved.
+- Exports are generated with PapaParse and downloaded as blobs.
+- `vite.config.ts` sets `base: '/quill/'` in `pages` mode; `index.html` uses
+  `%BASE_URL%` for the favicon.
+- A banner and “Browser demo storage” labels make the persistence difference
+  explicit; “Reset demo data” clears the localStorage key.
+- The local app remains the source-of-truth implementation; the demo shares types,
+  citations, filters, and UI but not the storage layer.
+
 ## Data flow: create a paper
 
 1. UI posts the editable form to `POST /api/papers`.

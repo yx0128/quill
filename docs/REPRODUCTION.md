@@ -252,6 +252,25 @@ git add -A && git commit -m "Quill research manager builder skill"
 gh repo create yx0128/quill-skill --public --source=. --remote=origin --push
 ```
 
+### GitHub Pages static demo
+
+```bash
+npm run build:pages          # VITE_STATIC_DEMO=true, base /quill/
+npm run preview:pages        # http://localhost:4173/quill/
+QUILL_URL=http://localhost:4173/quill/ npm run smoke   # 10/10
+```
+
+Enable Pages with GitHub Actions as the source:
+
+```bash
+gh api --method POST repos/yx0128/quill/pages -f build_type=workflow
+```
+
+The committed `.github/workflows/pages.yml` builds `dist/` and deploys it. The
+demo uses `src/lib/demo-api.ts` (localStorage, Crossref/DataCite, in-browser
+exports) and clearly labels itself. Do not point the local Fastify app at
+localStorage or claim the demo writes Markdown files.
+
 ### CI
 
 `.github/workflows/ci.yml` runs on push/PR: Node 22, `npm ci`, `npm run typecheck`,

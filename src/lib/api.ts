@@ -6,6 +6,9 @@ import type {
   PaperDraft,
   Quote,
 } from '../../shared/types';
+import { staticApi } from './demo-api';
+
+export const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
 
 export interface PaperCitations {
   apa: string;
@@ -50,7 +53,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.text()) as T;
 }
 
-export const api = {
+const httpApi = {
   list: () => request<{ papers: Paper[]; stats: LibraryStats }>('/api/papers'),
   get: (id: string) =>
     request<{ paper: Paper; citations: PaperCitations }>(`/api/papers/${id}`),
@@ -95,17 +98,44 @@ export const api = {
     }),
 };
 
-export const downloadUrl = {
-  papersCsv: '/api/export/papers.csv',
-  quotesCsv: '/api/export/quotes.csv',
-  bib: '/api/export/library.bib',
+/** The local app talks to Fastify; the GitHub Pages demo uses browser storage. */
+export const api = IS_STATIC_DEMO ? staticApi : httpApi;
+
+export type ExportKind = 'papers' | 'quotes' | 'bib';
+
+const EXPORT_PATHS: Record<ExportKind, { path: string; filename: string }> = {
+  papers: { path: '/api/export/papers.csv', filename: 'quill-papers.csv' },
+  quotes: { path: '/api/export/quotes.csv', filename: 'quill-quotes.csv' },
+  bib: { path: '/api/export/library.bib', filename: 'quill-library.bib' },
 };
+
+export async function downloadExport(kind: ExportKind): Promise<void> {
+  if (IS_STATIC_DEMO) {
+    const file = staticApi.exportText(kind);
+    triggerDownload(new Blob([file.content], { type: file.mime }), file.filename);
+    return;
+  }
+  const target = EXPORT_PATHS[kind];
+  const response = await fetch(target.path);
+  if (!response.ok) {
+    throw new ApiError(`Export failed (${response.status})`, response.status);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') ?? '';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? target.filename;
+  triggerDownload(blob, filename);
+}
 
 export async function downloadSynthesis(payload: {
   ids?: string[];
   topic?: string;
   keyword?: string;
 }): Promise<void> {
+  if (IS_STATIC_DEMO) {
+    const file = staticApi.synthesis(payload);
+    triggerDownload(new Blob([file.content], { type: file.mime }), file.filename);
+    return;
+  }
   const response = await fetch('/api/export/synthesis', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

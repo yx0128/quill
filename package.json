@@ -2,7 +2,7 @@
   "name": "quill",
   "version": "1.0.0",
   "private": true,
-  "description": "Quill — a local-first research paper and quote manager with flat-file storage",
+  "description": "Quill \u2014 a local-first research paper and quote manager with flat-file storage",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/yx0128/quill#readme",
@@ -39,7 +39,9 @@
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
     "typecheck": "tsc -b --pretty false",
-    "seed": "tsx server/seed-cli.ts"
+    "seed": "tsx server/seed-cli.ts",
+    "build:pages": "tsc --noEmit && vite build --mode pages",
+    "preview:pages": "vite preview --mode pages"
   },
   "dependencies": {
     "@fastify/static": "^8.0.3",

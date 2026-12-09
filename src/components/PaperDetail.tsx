@@ -24,7 +24,7 @@ import {
   type QuoteRole,
   type ReadingStatus,
 } from '../../shared/types';
-import { api, type PaperCitations } from '../lib/api';
+import { api, IS_STATIC_DEMO, type PaperCitations } from '../lib/api';
 import {
   cn,
   copyText,
@@ -848,7 +848,8 @@ export function PaperDetail({
             <section className="mt-8 border-t border-line pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-2xs text-faint">
                 <span className="inline-flex items-center gap-1 font-mono">
-                  <FileText size={11} /> data/papers/ · Markdown source
+                  <FileText size={11} />{' '}
+                  {IS_STATIC_DEMO ? 'Browser demo storage' : 'data/papers/ · Markdown source'}
                 </span>
                 {confirmPaperDelete ? (
                   <span className="flex items-center gap-2">

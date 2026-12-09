@@ -9,6 +9,11 @@
  * Then:
  *   npm run smoke
  *
+ * Against the static GitHub Pages demo (after `npm run build:pages` and
+ * `npm run preview:pages`):
+ *
+ *   QUILL_URL=http://localhost:4173/quill/ npm run smoke
+ *
  * Launches Google Chrome, drives the real UI over the DevTools protocol,
  * creates a paper, adds a quote, searches, switches views, and deletes the
  * paper again. No extra npm dependencies. Uses a throwaway Chrome profile and
@@ -55,14 +60,22 @@ async function deleteSmokePapers() {
   }
 }
 
-const health = await fetch(`${BASE}/api/health`).catch(() => null);
-if (!health?.ok) {
-  console.error(`Quill is not running at ${BASE}. Start it with: NODE_ENV=production npm start`);
+const healthResponse = await fetch(`${BASE}/api/health`).catch(() => null);
+const health = healthResponse?.ok
+  ? await healthResponse.json().catch(() => null)
+  : null;
+const staticDemo = health?.name !== 'quill';
+
+if (!healthResponse?.ok && !staticDemo) {
+  console.error(`Quill is not reachable at ${BASE}.`);
   process.exit(1);
 }
+if (staticDemo) {
+  console.log('No Fastify API detected — running the static GitHub Pages demo flow.\n');
+}
 
-await deleteSmokePapers();
-const baseline = (await apiPapers()).length;
+if (!staticDemo) await deleteSmokePapers();
+const baseline = staticDemo ? 3 : (await apiPapers()).length;
 
 const chrome = spawn(
   CHROME,
@@ -326,8 +339,19 @@ try {
     (await evaluate(`document.querySelectorAll('article').length`)) === baseline,
   );
 
-  const remaining = await apiPapers();
-  check('cleanup leaves the library at its baseline size', remaining.length === baseline);
+  if (staticDemo) {
+    const persisted = await evaluate(
+      `Boolean(localStorage.getItem('quill-static-demo-v1'))`,
+    );
+    check('static demo persists library state in the browser', persisted);
+    check(
+      'cleanup leaves the demo library at its baseline size',
+      (await evaluate(`document.querySelectorAll('article').length`)) === baseline,
+    );
+  } else {
+    const remaining = await apiPapers();
+    check('cleanup leaves the library at its baseline size', remaining.length === baseline);
+  }
 } finally {
   await deleteSmokePapers();
   ws?.close();

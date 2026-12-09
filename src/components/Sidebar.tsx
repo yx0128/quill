@@ -17,6 +17,7 @@ import {
 import type { LibraryStats } from '../../shared/types';
 import { STATUSES, STATUS_LABELS } from '../../shared/types';
 import type { Facets, Filters } from '../lib/filters';
+import { IS_STATIC_DEMO } from '../lib/api';
 import { cn, plural } from '../lib/format';
 
 export type View = 'papers' | 'quotes' | 'matrix';
@@ -35,6 +36,7 @@ interface SidebarProps {
   onAddPaper: () => void;
   onToggleStatus: (status: Filters['status'][number]) => void;
   onPickFilter: (key: 'topic' | 'methodology', value: string) => void;
+  onExport: (kind: 'papers' | 'quotes' | 'bib') => void;
   onExportSynthesis: () => void;
   onCloseMobile?: () => void;
 }
@@ -60,6 +62,7 @@ export function Sidebar({
   onAddPaper,
   onToggleStatus,
   onPickFilter,
+  onExport,
   onExportSynthesis,
   onCloseMobile,
 }: SidebarProps) {
@@ -183,18 +186,18 @@ export function Sidebar({
       <div className="mt-5 px-2 pb-3">
         <div className="sidebar-heading">Export</div>
         <div className="space-y-0.5">
-          <a className="nav-item" href="/api/export/papers.csv" download>
+          <button className="nav-item" onClick={() => onExport('papers')}>
             <FileSpreadsheet size={14} /> <span className="flex-1">papers.csv</span>
             <Download size={12} className="text-faint" />
-          </a>
-          <a className="nav-item" href="/api/export/quotes.csv" download>
+          </button>
+          <button className="nav-item" onClick={() => onExport('quotes')}>
             <FileSpreadsheet size={14} /> <span className="flex-1">quotes.csv</span>
             <Download size={12} className="text-faint" />
-          </a>
-          <a className="nav-item" href="/api/export/library.bib" download>
+          </button>
+          <button className="nav-item" onClick={() => onExport('bib')}>
             <BookMarked size={14} /> <span className="flex-1">library.bib</span>
             <Download size={12} className="text-faint" />
-          </a>
+          </button>
           <button className="nav-item" onClick={onExportSynthesis} disabled={visibleCount === 0}>
             <FileText size={14} />
             <span className="flex-1">Synthesis .md</span>
@@ -225,7 +228,8 @@ export function Sidebar({
         </div>
         <div className="mt-2 flex items-center gap-1.5 px-1 text-2xs text-faint">
           <Database size={11} />
-          Flat files in <code className="font-mono">data/</code>
+          {IS_STATIC_DEMO ? 'Browser demo storage' : 'Flat files in'}{' '}
+          {IS_STATIC_DEMO ? null : <code className="font-mono">data/</code>}
         </div>
       </div>
     </div>

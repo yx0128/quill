@@ -115,6 +115,15 @@ The session ID also appears in `~/.local/share/opencode/log/opencode.log` as
 - The project was generated with AI assistance. Review, test, and adapt before
   relying on it for production research workflows.
 
+## Post-release addition — GitHub Pages
+
+After this measurement, a **static GitHub Pages demo** was added at
+<https://yx0128.github.io/quill/>. It reuses the React UI, seed data, citations, and
+filters, but persists to browser localStorage because Pages cannot run Fastify or
+write files. DOI/arXiv lookups use Crossref/DataCite (CORS-enabled); publisher-page
+scraping falls back to manual entry. This work is **not included** in the timing or
+token figures above; the local flat-file app remains unchanged.
+
 ## Credits
 
 Built with **[OpenCode](https://opencode.ai) 2.4.4** and
