@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-ui: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-reading: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --paper: 250 249 246;
+  --surface: 255 255 255;
+  --raised: 244 242 237;
+  --ink: 30 30 28;
+  --muted: 92 89 82;
+  --faint: 140 136 127;
+  --line: 226 222 213;
+  --accent: 124 85 55;
+  --accent-soft: 243 234 222;
+  --sage: 74 103 84;
+}
+
+.dark {
+  --paper: 23 24 26;
+  --surface: 30 31 34;
+  --raised: 39 40 44;
+  --ink: 232 229 222;
+  --muted: 166 162 152;
+  --faint: 122 118 110;
+  --line: 56 57 62;
+  --accent: 201 158 110;
+  --accent-soft: 49 43 37;
+  --sage: 143 178 151;
+}
+
+.sans-reading {
+  --font-reading: var(--font-ui);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-ui;
+    font-feature-settings: 'kern', 'liga';
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.22);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--faint) / 0.35) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(var(--faint) / 0.35);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition hover:bg-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-paper hover:bg-accent/90 dark:text-[#1c1a17];
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-muted hover:bg-raised hover:text-ink;
+  }
+  .btn-danger {
+    @apply border-transparent bg-transparent text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40;
+  }
+  .btn-sm {
+    @apply px-2 py-1 text-xs;
+  }
+  .input {
+    @apply w-full rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] text-ink placeholder:text-faint focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/15;
+  }
+  .label {
+    @apply mb-1 block text-2xs font-semibold uppercase tracking-[0.09em] text-muted;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-surface shadow-card;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-muted transition hover:border-accent/40 hover:text-ink;
+  }
+  .chip-active {
+    @apply border-accent/40 bg-accent-soft text-accent;
+  }
+  .nav-item {
+    @apply flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] font-medium text-muted transition hover:bg-raised hover:text-ink;
+  }
+  .nav-item-active {
+    @apply bg-accent-soft text-accent;
+  }
+  .tag {
+    @apply inline-flex items-center rounded px-1.5 py-0.5 text-2xs font-medium;
+  }
+  .sidebar-heading {
+    @apply mb-2 px-2.5 text-2xs font-semibold uppercase tracking-[0.12em] text-faint;
+  }
+  .field-row {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+  .link {
+    @apply text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-raised;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+mark {
+  background: rgb(var(--accent) / 0.18);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}

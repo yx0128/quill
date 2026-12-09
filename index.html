@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Quill — a local-first research paper, quote and literature-synthesis workspace. Your library lives as plain Markdown and CSV files."
+    />
+    <title>Quill · Research Library</title>
+    <link rel="icon" href="/quill.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('quill-theme');
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        if (localStorage.getItem('quill-font') === 'sans') {
+          document.documentElement.classList.add('sans-reading');
+        }
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

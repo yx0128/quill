@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an improvement to the research workflow
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Research problem
+      description: What are you trying to do that Quill makes hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe the smallest useful version.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Storage / data format
+        - Metadata extraction
+        - Quotes / annotations
+        - Citations / export
+        - Search / filters / views
+        - UI / accessibility
+        - Documentation / tooling
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This can be implemented without a database
+          required: true
+        - label: This can work fully locally
+          required: true
