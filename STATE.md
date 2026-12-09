@@ -11,13 +11,13 @@
 | --- | --- |
 | Project | **Quill** · local-first research paper & quote manager `1.0.0` |
 | Session started | **2026-12-09 11:00:17 UTC** (`2026-12-09 22:00:17 AEDT`) |
-| State snapshot | **2026-12-09 11:35:59 UTC** (`2026-12-09 22:35:59 AEDT`) |
-| Wall-clock elapsed | **35 min 42 s** (start → snapshot) |
+| State snapshot | **2026-12-09 11:38:09 UTC** (`2026-12-09 22:38:09 AEDT`) |
+| Wall-clock elapsed | **37 min 52 s** (start → snapshot) |
 | Agent | **OpenCode 2.4.4** |
 | Provider / model | **`opencode-go` / `deepseek-v4.1-flash`** |
 | Session ID | `ses_da589ead3ffehlLgVFvgG4oyeX` |
 | Session title | *Quill research manager project setup* |
-| Raw token total | **15,540,932** (input + output + reasoning + cache read + cache write) |
+| Raw token total | **17,119,929** (input + output + reasoning + cache read + cache write) |
 | Provider-reported cost | **$0.000000 USD** at snapshot (the provider row reports zero) |
 | Unit / API tests | **31 / 31 passing** |
 | Browser smoke | **9 / 9 assertions passing** |
@@ -32,12 +32,12 @@
 
 | Bucket | Tokens |
 | --- | ---: |
-| Input (uncached / fresh) | 226,269 |
-| Output | 122,082 |
-| Reasoning | 49,364 |
-| Cache read | 15,140,608 |
+| Input (uncached / fresh) | 232,921 |
+| Output | 125,355 |
+| Reasoning | 52,740 |
+| Cache read | 16,706,304 |
 | Cache write | 2,609 |
-| **Raw total** | **15,540,932** |
+| **Raw total** | **17,119,929** |
 
 Cache reads dominate because the agent re-read a large working context on every
 step. Providers bill cache reads at a discount. The provider row reported a cost of
